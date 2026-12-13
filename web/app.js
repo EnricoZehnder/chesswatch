@@ -168,6 +168,7 @@ const state = {
   autoplay: saved.autoplay !== false,
   sound: saved.sound !== false,
   arrow: saved.arrow !== false,
+  premove: saved.premove === true,
   tally: store.get('tally', { w: 0, d: 0, b: 0, games: [] }),
   ready: false,
   loading: 0,
@@ -190,6 +191,7 @@ function saveSettings() {
     autoplay: state.autoplay,
     sound: state.sound,
     arrow: state.arrow,
+    premove: state.premove,
   });
 }
 
@@ -382,16 +384,11 @@ function renderInput() {
   }
 }
 
-function renderArrow() {
-  const line = $('bestArrow');
-  const live = state.live;
-  const show =
-    state.arrow && state.running && state.viewPly == null && live?.info?.pv?.length && live.fen === state.chess.fen();
-  if (!show) {
+function placeArrow(line, uci) {
+  if (!uci) {
     line.setAttribute('visibility', 'hidden');
     return;
   }
-  const uci = live.info.pv[0];
   const [fx, fy] = squareXY(uci.slice(0, 2));
   const [tx, ty] = squareXY(uci.slice(2, 4));
   const c = (v) => v * 100 + 50;
@@ -405,6 +402,34 @@ function renderArrow() {
   line.setAttribute('x2', c(tx) - (dx / len) * shorten * 100);
   line.setAttribute('y2', c(ty) - (dy / len) * shorten * 100);
   line.setAttribute('visibility', 'visible');
+}
+
+// Premove: the reply the other side should queue up. Only shown once the engine
+// has expected that same reply for several depths in a row, so it's worth premoving.
+const premove = { fen: null, move: null, depth: 0, streak: 0 };
+const PREMOVE_MIN_DEPTH = 8;
+const PREMOVE_STREAK = 3;
+
+function trackPremove(live) {
+  const reply = live?.info?.pv?.[1] || null;
+  if (premove.fen !== live?.fen) Object.assign(premove, { fen: live?.fen ?? null, move: null, depth: 0, streak: 0 });
+  const depth = live?.info?.depth ?? 0;
+  if (!reply || depth <= premove.depth) return;
+  premove.streak = reply === premove.move ? premove.streak + 1 : 1;
+  premove.move = reply;
+  premove.depth = depth;
+}
+
+function renderArrow() {
+  const live = state.live;
+  const showing = state.running && state.viewPly == null && live?.info?.pv?.length && live.fen === state.chess.fen();
+  placeArrow($('bestArrow'), showing && state.arrow ? live.info.pv[0] : null);
+  trackPremove(showing ? live : null);
+  const pre =
+    showing && state.premove && premove.streak >= PREMOVE_STREAK && premove.depth >= PREMOVE_MIN_DEPTH && premove.move === live.info.pv[1]
+      ? premove.move
+      : null;
+  placeArrow($('preArrow'), pre);
 }
 
 // ---------------------------------------------------------------- Rendering
@@ -813,6 +838,7 @@ function renderSetup() {
   $('stepMode').checked = state.stepMode;
   $('autoplay').checked = state.autoplay;
   $('arrow').checked = state.arrow;
+  $('premove').checked = state.premove;
   renderSound();
 }
 
@@ -1400,6 +1426,11 @@ function setupControls() {
     saveSettings();
     if (!state.autoplay) clearNextGameTimer();
     renderResult();
+  });
+  $('premove').addEventListener('change', (e) => {
+    state.premove = e.target.checked;
+    saveSettings();
+    renderArrow();
   });
   $('arrow').addEventListener('change', (e) => {
     state.arrow = e.target.checked;

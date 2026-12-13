@@ -50,12 +50,13 @@ Want to follow along slowly? In **step mode** the engine thinks ahead and only m
 | | |
 | --- | --- |
 | ♟️ **Engine vs. engine** | Two independent engines, compiled to WebAssembly |
-| 🕰️ **12 engines** | Stockfish 19, 19 Lite, 18, 17.1, 16, 11, 10, 8 and 6, plus Berserk, Obsidian and Lozza |
+| 🕰️ **13 engines** | Stockfish 19, 19 Lite, 18, 17.1, 16, 11, 10, 8 and 6, plus Berserk, Obsidian, Lozza and the human-like Maia-3 |
 | 🧑 **Play yourself** | Pick *You* for a side: drag or click the pieces, on desktop and phone |
 | 🎚️ **Strength per side** | Slider from weak to full strength (Elo, skill or level, depending on the engine) |
 | ⏯️ **Step mode** | The engine thinks ahead and plays its best move when you click *Next move* or press <kbd>Enter</kbd> |
 | 🔊 **Move sounds** | Wooden move, capture, castle and check sounds, on by default |
 | ➡️ **Best-move arrow** | See what the engine wants to play while it thinks |
+| 🔵 **Premove arrow** | Optional blue arrow for the reply worth premoving, once the engine is sure of it |
 | ⏱️ **Time controls** | Per move (0.1 s to 10 s or your own time), a real chess clock (1+0, 3+2, 10+5), or *Smart*: moves as soon as it's sure |
 | 📖 **Openings** | Start from move one, or from one of 36 openings from the Najdorf to the King's Gambit |
 | 📈 **Live analysis** | Eval bar, depth, nodes, speed, best line and an eval history graph |
@@ -105,12 +106,15 @@ The apps aren't signed with paid Apple or Microsoft certificates, so your system
 | [Berserk](https://github.com/jhonnold/berserk) | Neural network | 38 MB | Level 0 – max |
 | [Obsidian](https://github.com/gab8192/Obsidian) | Neural network | 29 MB | Level 0 – max |
 | [Lozza 11](https://github.com/op12no2/lozza) | Neural network (JavaScript) | 0.7 MB | Level 0 – max |
+| [Maia-3](https://github.com/CSSLab/maia3) | Human-like neural network, no search | 36 MB | Rating 600 – 2600 |
 
 The Stockfish builds come from [stockfish.js](https://github.com/nmrugg/stockfish.js). Stockfish 1 to 5 never had a browser build, and 12 to 15 only exist as multi-threaded builds, which need server headers GitHub Pages can't send.
 
 Berserk and Obsidian had no browser version, so Chesswatch compiles them to WebAssembly itself: single-threaded, with input that arrives asynchronously so *stop* still works mid-search. The patches and the build script are in [`tools/wasm-engines`](tools/wasm-engines). Engines without their own strength setting get a *level*, which limits how many positions they may search per move.
 
-Closed-source engines such as Komodo Dragon or Torch can't be included, and Leela Chess Zero needs a neural-network runtime that doesn't fit this app yet.
+Maia-3 doesn't search at all: it predicts the move a person of the chosen rating would play, so at 1200 it plays (and blunders) like a 1200 player. It runs with [ONNX Runtime Web](https://onnxruntime.ai) using the 5M model converted by [Chess League Masters](https://github.com/ryan-senn/clm-maia3-onnx).
+
+Closed-source engines such as Komodo Dragon or Torch can't be included. Allie is far too large to run in a browser (its current version has 9.2 billion parameters).
 
 ## ⌨️ Keyboard shortcuts
 
@@ -166,6 +170,8 @@ GitHub Actions builds every app on each push to `main`. To publish a release, bu
 - [Stockfish](https://github.com/official-stockfish/Stockfish) and [stockfish.js](https://github.com/nmrugg/stockfish.js): GPLv3
 - [Berserk](https://github.com/jhonnold/berserk) by Jay Honnold and [Obsidian](https://github.com/gab8192/Obsidian) by Gabriele Lombardo: GPLv3
 - [Lozza](https://github.com/op12no2/lozza): free to use
+- [Maia-3](https://github.com/CSSLab/maia3) by CSSLab, University of Toronto, and its [ONNX conversion](https://github.com/ryan-senn/clm-maia3-onnx): AGPL-3.0
+- [ONNX Runtime Web](https://github.com/microsoft/onnxruntime): MIT
 - [chess.js](https://github.com/jhlywa/chess.js): BSD 2-Clause
 - Chess pieces: cburnett, CC BY-SA 3.0 (via [chessground](https://github.com/lichess-org/chessground))
 
