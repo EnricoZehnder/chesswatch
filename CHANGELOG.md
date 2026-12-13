@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.3] - unreleased
+## [1.0.3] - 2026-12-13
 
 ### Added
 - Maia-3, a neural network that plays like a human of a chosen rating (600 to 2600), by CSSLab at the University of Toronto. It runs in the browser with ONNX Runtime.
