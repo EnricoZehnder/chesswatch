@@ -1,7 +1,7 @@
 {
   "name": "chesswatch",
   "productName": "Chesswatch",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Watch chess engines play each other, or play them yourself",
   "main": "desktop/main.js",
   "private": true,

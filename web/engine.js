@@ -4,7 +4,7 @@ import { workerUrl } from './engines.js';
 export class Engine {
   constructor(def) {
     this.def = def;
-    this.worker = new Worker(workerUrl(def));
+    this.worker = new Worker(workerUrl(def), def.module ? { type: 'module' } : undefined);
     this.listeners = new Set();
     this.busy = null; // promise of the running search
     this.options = {}; // UCI options the engine reported

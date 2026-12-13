@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.3] - unreleased
+
+### Added
+- Maia-3, a neural network that plays like a human of a chosen rating (600 to 2600), by CSSLab at the University of Toronto. It runs in the browser with ONNX Runtime.
+- Premove arrow (off by default): a blue arrow for the reply the other side should premove, shown once the engine has expected the same reply for several depths.
+
 ## [1.0.2] - 2026-11-25
 
 ### Added
